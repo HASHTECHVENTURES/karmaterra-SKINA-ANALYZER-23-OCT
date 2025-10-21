@@ -1,0 +1,7 @@
+{
+  "name": "Personalized Skin Advisor",
+  "description": "An advanced application that performs a comprehensive, 13-point AI-powered analysis of your skin. Click on any category in the detailed report to see the corresponding visual markup on your photo.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
