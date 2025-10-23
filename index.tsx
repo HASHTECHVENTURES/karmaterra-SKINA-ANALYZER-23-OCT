@@ -155,14 +155,16 @@ const CATEGORY_DETAILS: Partial<Record<AnalysisCategory, { title: string; icon: 
 
 const DISPLAY_ORDER: AnalysisCategory[] = ['underEye', 'pigmentation', 'darkSpots', 'acne', 'pimples', 'fineLines', 'wrinkles', 'redness', 'soreness'];
 
-const AnalysisSection: React.FC<{ title: string; type: AnalysisCategory; data: AnalysisItem; icon: React.ReactElement; isActive: boolean; onClick: (type: AnalysisCategory) => void; }> = ({ title, type, data, icon, isActive, onClick }) => (
-    <div className={`report-section ${isActive ? 'active' : ''}`} onClick={() => onClick(type)} role="button" tabIndex={0} aria-pressed={isActive} onKeyDown={(e) => e.key === 'Enter' && onClick(type)}>
+const AnalysisSection: React.FC<{ title: string; type: AnalysisCategory; data: AnalysisItem; icon: React.ReactElement; isActive: boolean; onClick: (type: AnalysisCategory) => void; }> = ({ title, type, data, icon, isActive, onClick }) => {
+    return (
+    <div className={`report-section ${isActive ? 'active' : ''}`} onClick={() => onClick(type)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onClick(type)}>
         <div className="section-header">{icon}<h3>{title}</h3></div>
         <p className="severity">Severity: <span className={`severity-level severity-${data?.severity?.toLowerCase().replace(' ', '-')}`}>{data?.severity || 'N/A'}</span></p>
         <h4>Recommendations:</h4>
         <ul className="recommendations-list">{data?.recommendations?.map((rec, index) => <li key={index}>{rec}</li>)}</ul>
     </div>
-);
+    );
+};
 
 const InfoSection: React.FC<{title: string; value: string; icon: React.ReactElement}> = ({title, value, icon}) => (
      <div className="report-section non-clickable">
@@ -230,63 +232,6 @@ const ResultView: React.FC<{ textReport: AnalysisReport; markedImages: MarkedIma
     );
 };
 
-const CaptureView: React.FC<{ isAnalyzing: boolean; onStartAnalysis: (imageDataUrl: string) => void; }> = ({ isAnalyzing, onStartAnalysis }) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  useEffect(() => {
-    const startCamera = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 1280, height: 720 }, });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          streamRef.current = stream;
-        }
-      } catch (err) {
-        console.error("Error accessing camera:", err);
-      }
-    };
-    startCamera();
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-      }
-    };
-  }, []);
-
-  const handleCapture = () => {
-    if (!videoRef.current) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = videoRef.current.videoWidth;
-    canvas.height = videoRef.current.videoHeight;
-    const context = canvas.getContext("2d");
-    if (context) {
-      context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-    }
-    const imageUrl = canvas.toDataURL('image/jpeg');
-    onStartAnalysis(imageUrl);
-  };
-  
-  return (
-    <div className="capture-view">
-      <div className="media-container">
-        <video ref={videoRef} autoPlay playsInline muted className="video-feed" />
-        {isAnalyzing && (
-          <div className="overlay">
-            <div className="spinner"></div>
-            <p>Analyzing your skin... (This may take a moment)</p>
-          </div>
-        )}
-        <div className="face-guide"></div>
-      </div>
-      <div className="controls">
-        <button onClick={handleCapture} className="action-button" disabled={isAnalyzing}>
-          Start Analysis
-        </button>
-      </div>
-    </div>
-  );
-};
-
 // =================================================================================
 // 5. MAIN APP COMPONENT
 // =================================================================================
@@ -333,7 +278,7 @@ const App = () => {
         if (apiError?.message?.includes('quota')) {
             setError("Analysis limit reached. You've exceeded the usage quota for this demo. Please try again later.");
         } else {
-            setError("Sorry, the analysis failed. This can happen with complex lighting. Please try again.");
+            setError("Analysis failed. Please try again.");
         }
         setAppState('error');
     }

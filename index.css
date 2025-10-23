@@ -84,6 +84,11 @@ h1 {
   object-fit: cover;
 }
 
+.captured-image {
+  position: absolute;
+  object-fit: cover;
+}
+
 .face-guide {
   position: absolute;
   top: 50%;
